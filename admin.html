@@ -136,6 +136,7 @@
 
   /* ---------- app ---------- */
   .app[hidden] { display: none; }
+  .gate[hidden] { display: none; }
 
   header.top {
     display: flex;
@@ -561,7 +562,7 @@
     try {
       bitmap = await createImageBitmap(file);
     } catch (e) {
-      throw new Error('المتصفح مش قادر يقرا الصورة (جرّب JPG)');
+      throw new Error('مش قادر أقرا الصورة دي — حوّلها JPG وجرب تاني');
     }
     var scale = Math.min(1, CFG.maxPx / Math.max(bitmap.width, bitmap.height));
     var w = Math.max(1, Math.round(bitmap.width * scale));
@@ -604,9 +605,17 @@
     }
   }
 
+  var seenFiles = {};
+
   async function uploadFiles(files) {
     if (!files || !files.length) return;
-    var list = Array.prototype.slice.call(files);
+    var list = Array.prototype.slice.call(files).filter(function (f) {
+      var key = f.name + '|' + f.size + '|' + f.lastModified;
+      if (seenFiles[key]) return false;
+      seenFiles[key] = true;
+      return true;
+    });
+    if (!list.length) return;
     $('bar').hidden = false;
     $('barFill').style.width = '0%';
 
@@ -761,12 +770,17 @@
     $('app').hidden = false;
     $('statusDot').classList.add('on');
     $('statusText').textContent = 'متصل بـ ' + CFG.owner + '/' + CFG.repo;
+    window.scrollTo(0, 0);
   }
 
   async function start(tokenValue) {
     token = tokenValue;
-    await readManifest();
     showApp();
+    try {
+      await readManifest();
+    } catch (e) {
+      toast('مش قادر أقرا بيانات الموقع: ' + (e.message || ''), true);
+    }
     renderPhotos();
     renderMessage();
   }
