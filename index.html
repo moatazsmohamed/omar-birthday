@@ -198,6 +198,9 @@
 
   .empty { text-align: center; padding: clamp(30px, 7vw, 56px) 24px; border: 1.5px dashed #ffcadb; border-radius: var(--radius); background: rgba(255, 255, 255, .6); color: var(--muted); font-weight: 600; line-height: 1.9; }
   .empty .big { font-size: 2rem; display: block; margin-bottom: 10px; }
+  .upload-hint { text-align: center; margin: 24px 0 0; }
+  .upload-hint a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 26px; border-radius: 999px; background: #fff; border: 1.5px solid var(--rose-soft); color: var(--rose-deep); font-weight: 700; text-decoration: none; box-shadow: var(--shadow-sm); transition: background .2s ease, transform .2s ease; }
+  .upload-hint a:hover { background: var(--rose-soft); transform: translateY(-1px); }
 
   .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s cubic-bezier(.2, .8, .2, 1), transform .8s cubic-bezier(.2, .8, .2, 1); }
   .reveal.in { opacity: 1; transform: none; }
@@ -299,6 +302,9 @@
       <span class="big" aria-hidden="true">🌷</span>
       <span data-ar="لسه في انتظار أول صورة… المكان محجوز لأحلى اللحظات 💕" data-en="The first photo is on its way… this space is saved for the best moments 💕">لسه في انتظار أول صورة… المكان محجوز لأحلى اللحظات 💕</span>
     </div>
+    <p class="upload-hint" id="uploadHint" hidden>
+      <a href="upload.html" data-ar="📤 ارفعي صور جديدة" data-en="📤 Add more photos">📤 ارفعي صور جديدة</a>
+    </p>
   </section>
 </main>
 
@@ -444,6 +450,7 @@
   var galleryGrid = document.getElementById('galleryGrid');
   var galleryEmpty = document.getElementById('galleryEmpty');
   var lock = document.getElementById('lock');
+  var uploadHint = document.getElementById('uploadHint');
 
   function formatDate(value) {
     if (!value) return '';
@@ -535,6 +542,7 @@
     renderVideos(data.videos);
     renderGallery(data.photos);
     lock.hidden = true;
+    if (uploadHint) uploadHint.hidden = false;
   }
 
   /* ---------- lock form ---------- */
